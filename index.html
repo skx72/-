@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>오늘 급식</title>
+  <style>
+    body { font-family: Arial; text-align: center; margin-top: 50px; }
+    pre { font-size: 18px; }
+  </style>
+</head>
+<body>
+  <h1>🍱 오늘의 급식</h1>
+  <pre id="meal">불러오는 중...</pre>
+
+  <script>
+    const API_KEY = "ce0fdf941b7f43b2957cbffe74be768b";
+    const OFFICE_CODE = "J10";
+    const SCHOOL_CODE = "7602144";
+
+    function getDate() {
+      const d = new Date();
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}${month}${day}`;
+    }
+
+    async function getMeal() {
+      const date = getDate();
+      const url = `https://open.neis.go.kr/hub/mealServiceDietInfo?KEY=${API_KEY}&Type=json&ATPT_OFCDC_SC_CODE=${OFFICE_CODE}&SD_SCHUL_CODE=${SCHOOL_CODE}&MLSV_YMD=${date}`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const meal = data.mealServiceDietInfo[1].row[0].DDISH_NM;
+        document.getElementById("meal").innerText = meal.replace(/<br\/>/g, "\n");
+      } catch {
+        document.getElementById("meal").innerText = "급식 정보 없음 😢";
+      }
+    }
+
+    getMeal();
+  </script>
+</body>
+</html>
